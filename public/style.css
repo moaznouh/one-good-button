@@ -1,0 +1,127 @@
+/* Numbers the button can animate. Each detail only moves its own. */
+@property --lit   { syntax: "<number>"; inherits: true; initial-value: 0 }
+@property --shade { syntax: "<number>"; inherits: true; initial-value: 0 }
+@property --glow  { syntax: "<number>"; inherits: true; initial-value: 0 }
+@property --down  { syntax: "<number>"; inherits: true; initial-value: 0 }
+@property --base  { syntax: "<color>";  inherits: true; initial-value: #dcdcdc }
+@property --line  { syntax: "<color>";  inherits: true; initial-value: #858585 }
+
+:root {
+  --page: #e6e9e5;
+  --ink: #17201c;
+  --quiet: #53605a;
+  --green: #0f5540;
+  --out: cubic-bezier(.22, 1, .36, 1);
+  --spring: linear(0, .32 12%, .75 26%, 1.02 40%, 1.07 50%, 1.04 64%, .995 82%, 1);
+}
+* { box-sizing: border-box; margin: 0 }
+html { -webkit-text-size-adjust: 100%; background: var(--page) }
+body {
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: max(24px, env(safe-area-inset-top)) clamp(20px, 3vw, 44px) max(28px, env(safe-area-inset-bottom));
+  color: var(--ink);
+  background: radial-gradient(90% 75% at 50% 30%, #f6f7f4, var(--page) 75%) no-repeat;
+  font: 400 16px/1.45 "General Sans", "Helvetica Neue", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; touch-action: manipulation }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+
+header { display: flex; justify-content: space-between; align-items: center }
+h1 { font-size: 17px; font-weight: 600; letter-spacing: -.01em }
+.all {
+  min-width: 84px; height: 40px; padding: 0 16px; margin-right: -16px;
+  border: 0; border-radius: 12px; background: none; font-weight: 500; text-align: right; cursor: pointer;
+}
+@media (hover: hover) { .all:hover { text-decoration: underline; text-underline-offset: 4px } }
+
+main { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 0 }
+.stage { height: clamp(210px, 38svh, 400px); display: grid; place-items: center }
+.note { min-height: 4.4em; max-width: 42ch; text-align: center; text-wrap: balance; font-size: 18px; color: var(--quiet) }
+.note b { font-weight: 600; color: var(--ink) }
+
+/* ---------- the button, plain ---------- */
+.btn {
+  --text: #111;
+  position: relative;
+  font: 400 clamp(46px, 8.4vw, 104px)/1.15 Arial, Helvetica, sans-serif;
+  padding: .06em .34em;
+  color: var(--text);
+  border: max(1px, .018em) solid var(--line);
+  border-radius: .04em;
+  cursor: default;
+  user-select: none; -webkit-user-select: none;
+  background:
+    radial-gradient(circle 2.6em at var(--mx, 50%) var(--my, 0%), oklch(from var(--base) calc(l + .13) calc(c * 1.15) h / var(--glow)), oklch(from var(--base) calc(l + .13) calc(c * 1.15) h / 0)) border-box,
+    linear-gradient(in oklab,
+      oklch(from var(--base) calc(l + var(--lit) * .065) calc(c * (1 + var(--lit) * .12)) h),
+      oklch(from var(--base) calc(l - var(--lit) * .045) c h)) border-box;
+  box-shadow:
+    inset 0 .014em .006em rgb(255 255 255 / calc(var(--lit) * .34)),
+    inset 0 .09em .12em -.06em rgb(255 255 255 / calc(var(--lit) * .16)),
+    inset 0 -.022em .02em rgb(0 0 0 / calc(var(--lit) * .2)),
+    0 calc(.02em - var(--down) * .01em) .03em rgb(12 34 26 / calc(var(--shade) * .4)),
+    0 calc(.1em - var(--down) * .06em) calc(.16em - var(--down) * .08em) -.03em rgb(12 34 26 / calc(var(--shade) * .3)),
+    0 calc(.42em - var(--down) * .26em) calc(.7em - var(--down) * .32em) -.24em rgb(12 34 26 / calc(var(--shade) * .5));
+  transform: translateY(calc(var(--down) * .04em)) scale(calc(1 - var(--down) * .025));
+  transition:
+    padding .45s var(--out), border-radius .45s var(--out), color .3s,
+    --base .35s, --line .35s, --lit .4s, --shade .4s, --glow .3s, corner-shape .8s var(--out),
+    --down var(--down-time, .42s) var(--down-ease, var(--spring));
+}
+.btn:focus-visible { outline-width: 4px; outline-offset: .12em }
+.word { display: grid; justify-items: center }
+.word > span { grid-area: 1 / 1 }
+.done { width: 0; display: flex; justify-content: center; white-space: nowrap; opacity: 0 }
+
+/* ---------- the details ---------- */
+.btn.space   { padding: .42em 1.05em }
+.btn.letters { font-family: "General Sans", "Helvetica Neue", sans-serif; font-weight: 500; letter-spacing: -.022em }
+.btn.colour  { --base: var(--green); --line: #0f5540; --text: #f4f7f2 }
+/* Normal round corners first. main.js adds .smooth a moment later. */
+.btn.corners { border-radius: .42em; corner-shape: superellipse(1) }
+.btn.corners.smooth { border-radius: .74em; corner-shape: superellipse(2); transition-duration: .45s, .8s, .3s, .35s, .35s, .4s, .4s, .3s, .8s, var(--down-time, .42s) }
+.btn.light   { --lit: 1 }
+.btn.light.colour { --line: rgb(15 85 64 / 0) }
+.btn.shadow  { --shade: 1 }
+.btn.hover   { cursor: pointer }
+.btn.hover.near { --glow: 1 }
+.btn.press.held { --down: 1; --down-time: .09s; --down-ease: var(--out) }
+
+.btn.answer .word > span { transition: opacity .2s, transform .4s var(--out), filter .25s }
+.btn.answer .done { transform: translateY(.45em); filter: blur(.05em) }
+.btn.answer.yes .ask { opacity: 0; transform: translateY(-.45em); filter: blur(.05em) }
+.btn.answer.yes .done { opacity: 1; transform: none; filter: none }
+
+/* ---------- the switches ---------- */
+.switches { display: grid; grid-template-columns: repeat(10, 1fr); width: 100%; max-width: 1180px; margin: 0 auto }
+.sw {
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  padding: 14px 4px; border: 0; border-radius: 14px; background: none; cursor: pointer;
+  font-weight: 500; font-size: 15px; color: var(--quiet); transition: color .2s;
+}
+.sw[aria-checked="true"] { color: var(--ink) }
+.sw i { width: 46px; height: 28px; padding: 3px; border-radius: 14px; background: #717c76; transition: background .2s }
+.sw i::after { content: ""; display: block; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform .25s var(--out) }
+.sw[aria-checked="true"] i { background: var(--ink) }
+.sw[aria-checked="true"] i::after { transform: translateX(18px) }
+@media (hover: hover) { .sw:hover { color: var(--ink) } }
+
+@media (max-width: 900px) { .switches { grid-template-columns: repeat(5, 1fr) } }
+@media (max-width: 560px) {
+  .switches { grid-template-columns: 1fr 1fr; column-gap: 28px }
+  .sw { flex-direction: row; gap: 14px; padding: 9px 0; font-size: 16px }
+  .btn { font-size: clamp(40px, 14.5vw, 60px) }
+  .stage { height: clamp(150px, 26svh, 230px) }
+  main { padding: 8px 0 }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn, .btn.press.held { transform: none; transition: color .2s, --base .2s, --line .2s, --lit .2s, --shade .2s, --glow .2s, --down .1s }
+  .btn.answer .word > span { transform: none; filter: none; transition: opacity .2s }
+  .btn.answer.yes .ask { transform: none; filter: none }
+  .sw i::after { transition: none }
+}
